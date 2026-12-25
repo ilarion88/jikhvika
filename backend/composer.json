@@ -1,6 +1,6 @@
 {
     "name": "ilia/jikhvika-backend",
-    "description": "API for Ilia's Homepage: Slim 4, JWT auth with SMS login codes, MySQL.",
+    "description": "API for Jikhvika: Slim 4, JWT auth with SMS login codes, MySQL.",
     "type": "project",
     "require": {
         "php": ">=8.2",

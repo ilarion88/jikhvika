@@ -60,7 +60,7 @@ if (!ctype_digit($brandId)) {
 $options = getopt('', ['send:']);
 if (isset($options['send'])) {
     try {
-        $sender->send($options['send'], "Test SMS from Ilia's Homepage.");
+        $sender->send($options['send'], "Test SMS from Jikhvika.");
         echo "\nTest SMS sent to {$options['send']}.\n";
     } catch (SmsNotSentException $e) {
         echo "\nTest SMS not sent: {$e->getMessage()}\n";

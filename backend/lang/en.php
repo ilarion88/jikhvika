@@ -3,7 +3,7 @@
 // Interface text in English. Keep the same keys as ka.php.
 // "js." strings are handed to the page scripts (see views/layout.php).
 return [
-    'site.name'            => 'Ilia’s Homepage',
+    'site.name'            => 'Jikhvika',
     'site.description'     => 'Ilia: software developer, photographer and hiker.',
 
     'footer.copyright'     => '© {year} Ilia',

@@ -3,7 +3,7 @@
 // Interface text in Georgian (the default language). Keep the same keys as en.php.
 // "js." strings are handed to the page scripts (see views/layout.php).
 return [
-    'site.name'            => 'ილიას ვებგვერდი',
+    'site.name'            => 'Jikhvika',
     'site.description'     => 'ილია: პროგრამისტი, ფოტოგრაფი და მოლაშქრე.',
 
     'footer.copyright'     => '© {year} ილია',

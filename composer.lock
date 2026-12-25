@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c6b6cbe85e1cc1c0ab206a9832e9802c",
+    "content-hash": "c75b506ccaf47944301c5a0956e5023c",
     "packages": [
         {
             "name": "akrabat/ip-address-middleware",

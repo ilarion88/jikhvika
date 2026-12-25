@@ -1,5 +1,5 @@
 {
-    "name": "ilia/jikhvika-backend",
+    "name": "ilia/jikhvika",
     "description": "API for Jikhvika: Slim 4, JWT auth with SMS login codes, MySQL.",
     "type": "project",
     "require": {

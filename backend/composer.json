@@ -1,0 +1,24 @@
+{
+    "name": "ilia/jikhvika-backend",
+    "description": "API for Ilia's Homepage: Slim 4, JWT auth with SMS login codes, MySQL.",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "slim/slim": "^4.15",
+        "slim/psr7": "^1.8",
+        "php-di/php-di": "^7.1",
+        "vlucas/phpdotenv": "^5.6",
+        "firebase/php-jwt": "^7.0",
+        "monolog/monolog": "^3.10",
+        "respect/validation": "^2.4",
+        "akrabat/ip-address-middleware": "^2.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "App/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

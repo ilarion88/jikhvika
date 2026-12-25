@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <!-- Edelweiss: woolly white bracts around a cluster of yellow florets -->
+  <defs>
+    <linearGradient id="felt" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#f1f4ec"/>
+      <stop offset="1" stop-color="#cfd8c4"/>
+    </linearGradient>
+    <radialGradient id="floret" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="0.55" stop-color="#e9c23a"/>
+      <stop offset="1" stop-color="#b98d12"/>
+    </radialGradient>
+    <path id="long" d="M32 32 C24 24 26 11 32 2 C38 11 40 24 32 32 Z"/>
+    <path id="short" d="M32 32 C25.5 26 27 16 32 8 C37 16 38.5 26 32 32 Z"/>
+  </defs>
+
+  <g fill="url(#felt)" stroke="#7d8f6c" stroke-width="1.6" stroke-linejoin="round">
+    <use xlink:href="#short" transform="rotate(22 32 32)"/>
+    <use xlink:href="#short" transform="rotate(112 32 32)"/>
+    <use xlink:href="#short" transform="rotate(202 32 32)"/>
+    <use xlink:href="#short" transform="rotate(292 32 32)"/>
+    <use xlink:href="#long" transform="rotate(-23 32 32)"/>
+    <use xlink:href="#long" transform="rotate(67 32 32)"/>
+    <use xlink:href="#long" transform="rotate(157 32 32)"/>
+    <use xlink:href="#long" transform="rotate(247 32 32)"/>
+  </g>
+  <!-- Fine centre line on each long bract -->
+  <g stroke="#c3cdb6" stroke-width="1" stroke-linecap="round">
+    <path d="M32 26 L32 9" transform="rotate(-23 32 32)"/>
+    <path d="M32 26 L32 9" transform="rotate(67 32 32)"/>
+    <path d="M32 26 L32 9" transform="rotate(157 32 32)"/>
+    <path d="M32 26 L32 9" transform="rotate(247 32 32)"/>
+  </g>
+
+  <circle cx="32" cy="32" r="8.5" fill="#f6f2dc" stroke="#7d8f6c" stroke-width="1.4"/>
+  <g fill="url(#floret)" stroke="#9a7510" stroke-width="0.8">
+    <circle cx="32" cy="32" r="3"/>
+    <circle cx="32" cy="26.6" r="2.6"/>
+    <circle cx="37" cy="30.2" r="2.6"/>
+    <circle cx="35.2" cy="36.4" r="2.6"/>
+    <circle cx="28.8" cy="36.4" r="2.6"/>
+    <circle cx="27" cy="30.2" r="2.6"/>
+  </g>
+</svg>

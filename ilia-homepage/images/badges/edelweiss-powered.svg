@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31">
+  <title>Edelweiss powered</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b7fa1"/><stop offset=".5" stop-color="#2f5d7b"/><stop offset=".5" stop-color="#244c66"/><stop offset="1" stop-color="#1c4058"/>
+    </linearGradient>
+  </defs>
+  <rect width="88" height="31" fill="url(#g)"/>
+  <g transform="translate(3 3) scale(.39)">
+    <g stroke="#7d8f6c" stroke-width="2.2" stroke-linejoin="round" fill="#f7f9f3">
+      <path d="M32 32 C24 24 26 11 32 2 C38 11 40 24 32 32 Z" transform="rotate(-23 32 32)"/>
+      <path d="M32 32 C24 24 26 11 32 2 C38 11 40 24 32 32 Z" transform="rotate(67 32 32)"/>
+      <path d="M32 32 C24 24 26 11 32 2 C38 11 40 24 32 32 Z" transform="rotate(157 32 32)"/>
+      <path d="M32 32 C24 24 26 11 32 2 C38 11 40 24 32 32 Z" transform="rotate(247 32 32)"/>
+      <path d="M32 32 C25.5 26 27 16 32 8 C37 16 38.5 26 32 32 Z" transform="rotate(22 32 32)"/>
+      <path d="M32 32 C25.5 26 27 16 32 8 C37 16 38.5 26 32 32 Z" transform="rotate(112 32 32)"/>
+      <path d="M32 32 C25.5 26 27 16 32 8 C37 16 38.5 26 32 32 Z" transform="rotate(202 32 32)"/>
+      <path d="M32 32 C25.5 26 27 16 32 8 C37 16 38.5 26 32 32 Z" transform="rotate(292 32 32)"/>
+    </g>
+    <circle cx="32" cy="32" r="8" fill="#e9c23a" stroke="#9a7510" stroke-width="1.5"/>
+  </g>
+  <text x="57.5" y="13" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle" textLength="52" lengthAdjust="spacingAndGlyphs" font-family="Verdana, Tahoma, sans-serif">EDELWEISS</text>
+  <text x="57.5" y="24" font-size="8" fill="#ffd75e" text-anchor="middle" textLength="38" lengthAdjust="spacingAndGlyphs" font-family="Verdana, Tahoma, sans-serif">powered</text>
+  <!-- 2000s button frame: bevel and dark border -->
+  <g fill="none" shape-rendering="crispEdges">
+    <path d="M1.5 29.5V1.5H86.5" stroke="#fff" stroke-opacity=".55"/>
+    <path d="M1.5 29.5H86.5V1.5" stroke="#000" stroke-opacity=".25"/>
+    <rect x=".5" y=".5" width="87" height="30" stroke="#1c2b36"/>
+  </g>
+</svg>

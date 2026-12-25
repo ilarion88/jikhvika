@@ -1,0 +1,12 @@
+.env
+vendor/
+
+# runtime storage
+storage/logs/*
+!storage/logs/.gitkeep
+storage/files/uploads/*
+!storage/files/uploads/.gitkeep
+
+.idea/
+.DS_Store
+Thumbs.db

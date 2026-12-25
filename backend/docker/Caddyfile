@@ -1,0 +1,71 @@
+# One site:
+#   /api/*      the JSON API (Slim, PHP-FPM)
+#   /uploads/*  uploaded photos
+#   real files  CSS, JS, images from ../ilia-homepage (served directly, never by PHP)
+#   the rest    pages (Slim renders views/): "/", "/ambebi", "/en/ambebi", ...
+# Development runs on plain HTTP (http://localhost:8080). For production, replace ":80" with the
+# domain name and Caddy gets an HTTPS certificate automatically.
+{
+	auto_https off
+}
+
+(common_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+	import hsts_{$APP_ENV:development}
+}
+
+# HSTS only in production: in development it would lock the browser into HTTPS on localhost
+(hsts_production) {
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+(hsts_development) {
+}
+
+(slim) {
+	root * /var/www/html/public
+	php_fastcgi app:9000
+}
+
+:80 {
+	encode zstd gzip
+	import common_headers
+
+	handle /api/* {
+		# Room for a 15 MB photo plus the other form fields
+		request_body {
+			max_size 17MB
+		}
+		import slim
+	}
+
+	# Uploaded photos. PHP stores them under random names after checking the file type.
+	handle /uploads/* {
+		root * /srv
+		file_server
+	}
+
+	# An existing file in ilia-homepage/ (not a folder, not the developer notes in *.md)
+	@static {
+		file {
+			root /srv/site
+			try_files {path}
+		}
+		not path */ *.md
+	}
+	handle @static {
+		root * /srv/site
+		file_server
+	}
+
+	# Everything else is a page
+	handle {
+		import slim
+	}
+}

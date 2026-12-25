@@ -1,0 +1,68 @@
+# Run from this folder: docker compose up -d --build
+# Site:       http://localhost:8080        (the static site in ../ilia-homepage)
+# API:        http://localhost:8080/api/... (Slim, this folder)
+# phpMyAdmin: http://localhost:8081        (development only)
+name: jikhvika
+
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: caddy:2
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+      - ../ilia-homepage:/srv/site:ro                # the public site (HTML/CSS/JS)
+      - ./storage/files/uploads:/srv/uploads:ro      # uploaded photos, served under /uploads
+      - caddy_data:/data
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-jikhvika}
+      MYSQL_USER: ${DB_USER:-jikhvika}
+      MYSQL_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
+    ports:
+      - "127.0.0.1:3307:3306"   # 3307 on your machine, so it doesn't clash with other projects
+    volumes:
+      - db_data:/var/lib/mysql
+      # First start only (empty db_data): creates the tables
+      - ./docker/mysql/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+  vendor:
+  caddy_data:

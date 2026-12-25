@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31">
+  <title>Ilia: link to me!</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6a35e"/><stop offset=".5" stop-color="#e57a26"/><stop offset=".5" stop-color="#cf6312"/><stop offset="1" stop-color="#b84a06"/>
+    </linearGradient>
+  </defs>
+  <rect width="88" height="31" fill="url(#g)"/>
+  <text x="44.5" y="16" font-size="13" font-weight="bold" fill="#5a2302" fill-opacity=".6" text-anchor="middle" textLength="36" lengthAdjust="spacingAndGlyphs" font-family="Trebuchet MS, Verdana, sans-serif">ILIA</text>
+  <text x="44" y="15" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle" textLength="36" lengthAdjust="spacingAndGlyphs" font-family="Trebuchet MS, Verdana, sans-serif">ILIA</text>
+  <text x="44" y="26" font-size="8" fill="#fff3c4" text-anchor="middle" textLength="52" lengthAdjust="spacingAndGlyphs" font-family="Verdana, Tahoma, sans-serif">link to me!</text>
+  <!-- 2000s button frame: bevel and dark border -->
+  <g fill="none" shape-rendering="crispEdges">
+    <path d="M1.5 29.5V1.5H86.5" stroke="#fff" stroke-opacity=".55"/>
+    <path d="M1.5 29.5H86.5V1.5" stroke="#000" stroke-opacity=".25"/>
+    <rect x=".5" y=".5" width="87" height="30" stroke="#1c2b36"/>
+  </g>
+</svg>

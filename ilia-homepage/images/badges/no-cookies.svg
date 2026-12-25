@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31">
+  <title>No cookies, no trackers</title>
+  <rect width="88" height="31" fill="#333"/>
+  <rect width="29" height="31" fill="#fff6e0"/>
+  <path d="M29.5 1V30" stroke="#111" shape-rendering="crispEdges"/>
+  <circle cx="15" cy="15.5" r="8" fill="#d9a35c" stroke="#7a4f1e"/>
+  <g fill="#5a3613"><circle cx="12" cy="12.5" r="1.3"/><circle cx="17.5" cy="13" r="1.1"/><circle cx="14" cy="18.5" r="1.2"/><circle cx="18.5" cy="18" r="1"/></g>
+  <circle cx="15" cy="15.5" r="11" fill="none" stroke="#d01010" stroke-width="2.2"/>
+  <path d="M7.2 7.7L22.8 23.3" stroke="#d01010" stroke-width="2.2"/>
+  <text x="58.5" y="13" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle" textLength="53" lengthAdjust="spacingAndGlyphs" font-family="Verdana, Tahoma, sans-serif">NO COOKIES</text>
+  <text x="58.5" y="24" font-size="8" fill="#9fd3ff" text-anchor="middle" textLength="50" lengthAdjust="spacingAndGlyphs" font-family="Verdana, Tahoma, sans-serif">no trackers</text>
+  <!-- 2000s button frame: bevel and dark border -->
+  <g fill="none" shape-rendering="crispEdges">
+    <path d="M1.5 29.5V1.5H86.5" stroke="#fff" stroke-opacity=".55"/>
+    <path d="M1.5 29.5H86.5V1.5" stroke="#000" stroke-opacity=".25"/>
+    <rect x=".5" y=".5" width="87" height="30" stroke="#1c2b36"/>
+  </g>
+</svg>

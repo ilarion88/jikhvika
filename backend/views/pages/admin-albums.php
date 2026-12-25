@@ -1,5 +1,5 @@
 <?php
-/** Admin: list of albums, filled in by admin-albums.js. @var callable $t @var callable $e @var callable $url */
+/** Admin: list of albums, filled in by js/admin/albums/index.js. @var callable $t @var callable $e @var callable $url */
 ?>
       <div class="adm-head">
         <h1><?= $e($t('admin.albums_title')) ?></h1>

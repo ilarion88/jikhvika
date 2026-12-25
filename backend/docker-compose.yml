@@ -1,5 +1,5 @@
 # Run from this folder: docker compose up -d --build
-# Site:       http://localhost:8080        (the static site in ../ilia-homepage)
+# Site:       http://localhost:8080        (pages by Slim; CSS, JS, images from public/)
 # API:        http://localhost:8080/api/... (Slim, this folder)
 # phpMyAdmin: http://localhost:8081        (development only)
 name: jikhvika
@@ -26,8 +26,7 @@ services:
       APP_ENV: ${APP_ENV:-development}
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./public:/var/www/html/public:ro
-      - ../ilia-homepage:/srv/site:ro                # the public site (HTML/CSS/JS)
+      - ./public:/var/www/html/public:ro             # web root: index.php for PHP, plus css/, js/, images/
       - ./storage/files/uploads:/srv/uploads:ro      # uploaded photos, served under /uploads
       - caddy_data:/data
     depends_on:

@@ -1,5 +1,5 @@
 <?php
-/** Admin dashboard: counts (from GET /api/admin/stats, by admin-dashboard.js) and quick actions. @var callable $t @var callable $e @var callable $url */
+/** Admin dashboard: counts (from GET /api/admin/stats, by js/admin/dashboard.js) and quick actions. @var callable $t @var callable $e @var callable $url */
 ?>
       <div class="adm-head">
         <h1><?= $e($t('admin.dashboard')) ?></h1>

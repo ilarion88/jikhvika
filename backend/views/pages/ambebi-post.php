@@ -1,5 +1,5 @@
 <?php
-/** One Ambebi story, filled in by ilia-homepage/ambebi.js from GET /api/ambebi/{id}. @var int $postId @var string $title @var callable $t @var callable $e @var callable $url */
+/** One Ambebi story, filled in by js/ambebi/show.js from GET /api/ambebi/{id}. @var int $postId @var string $title @var callable $t @var callable $e @var callable $url */
 ?>
       <p class="back"><a href="<?= $e($url('/ambebi')) ?>"><?= $e($t('ambebi.back')) ?></a></p>
 

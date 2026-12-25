@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin: new album (/admin/albums/new) or edit one (/admin/albums/{id}), run by admin-albums.js.
+ * Admin: new album (/admin/albums/new) or edit one (/admin/albums/{id}), run by js/admin/albums/edit.js.
  * @var ?int $albumId @var string $title @var callable $t @var callable $e @var callable $url
  */
 

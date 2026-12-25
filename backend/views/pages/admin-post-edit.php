@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin: new story (/admin/ambebi/new) or edit one (/admin/ambebi/{id}), run by admin-ambebi.js.
+ * Admin: new story (/admin/ambebi/new) or edit one (/admin/ambebi/{id}), run by js/admin/ambebi/edit.js.
  * @var ?int $postId @var string $title @var callable $t @var callable $e @var callable $url
  */
 

@@ -1,74 +1,18 @@
-/* Photo Albums, from the API in the page's language:
-     list:   /albums, /en/albums        <- GET /api/albums?lang=..
-     album:  /albums/3, /en/albums/3    <- GET /api/albums/3?lang=..   (all photos; "#5" opens photo 5 large)
-   Interface text comes from the page's i18n strings. API text is inserted with textContent. */
+/* One album (/albums/3, /en/albums/3) <- GET /api/albums/3. Needs js/site.js.
+   Every photo as a thumbnail, several per row; a click opens it large in the lightbox over the page.
+   "#5" opens photo 5 directly. ←/→ move between photos, Esc / × / a click on the backdrop close it. */
 (function () {
-  var T = JSON.parse(document.getElementById("i18n").textContent);
-  var lang = document.documentElement.lang;
-
-  function el(tag, attrs, text) {
-    var node = document.createElement(tag);
-    for (var k in attrs) node.setAttribute(k, attrs[k]);
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function api(path) {
-    return fetch("/api" + path + "?lang=" + lang, { headers: { Accept: "application/json" } })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.status);
-        return res.json();
-      })
-      .then(function (body) { return body.data; });
-  }
-
-  /* --- List of albums --- */
-  var list = document.getElementById("albums");
-  if (list) {
-    var base = location.pathname.replace(/\/$/, "");
-
-    api("/albums").then(function (albums) {
-      list.textContent = "";
-
-      if (!albums.length) {
-        list.appendChild(el("p", { "class": "meta" }, T.no_albums));
-        return;
-      }
-
-      albums.forEach(function (album) {
-        var href = base + "/" + album.id;
-        var figure = el("figure");
-        var cover = el("a", { href: href, tabindex: "-1", "aria-hidden": "true" });
-        cover.appendChild(el("img", { "class": "frame", src: album.cover, alt: "" }));
-        figure.appendChild(cover);
-
-        var caption = el("figcaption");
-        var name = el("a", { href: href });
-        name.appendChild(el("strong", {}, album.title));
-        caption.appendChild(name);
-        caption.appendChild(el("span", { "class": "meta" },
-          (album.place ? album.place + " · " : "") + T.photo_count.replace("{n}", album.photo_count)));
-        figure.appendChild(caption);
-
-        list.appendChild(figure);
-      });
-    }).catch(function () {
-      list.textContent = "";
-      list.appendChild(el("p", {}, T.load_failed));
-    });
-  }
-
-  /* --- One album: every photo as a thumbnail; a click opens it large in the lightbox --- */
+  var T = Site.T;
+  var el = Site.el;
   var grid = document.getElementById("photo-grid");
-  if (grid) {
-    api("/albums/" + grid.getAttribute("data-album")).then(function (album) {
-      if (!album.photos.length) throw new Error("empty");
-      showAlbum(album);
-    }).catch(function () {
-      grid.textContent = "";
-      document.getElementById("not-found").hidden = false;
-    });
-  }
+
+  Site.api("/albums/" + grid.getAttribute("data-album")).then(function (album) {
+    if (!album.photos.length) throw new Error("empty");
+    showAlbum(album);
+  }).catch(function () {
+    grid.textContent = "";
+    document.getElementById("not-found").hidden = false;
+  });
 
   function showAlbum(album) {
     var total = album.photos.length;

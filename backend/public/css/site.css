@@ -55,7 +55,7 @@ main { padding: 20px 24px; }
   gap: 4px 16px;
   min-height: 76px;
   padding: 14px 24px;
-  background: #2b526e url("images/banner.jpg") center / cover;
+  background: #2b526e url("/images/banner.jpg") center / cover;
 }
 .site-name {
   color: #fff;

@@ -1,65 +1,10 @@
-/* Admin: Ambebi. Needs admin.js first.
-     /admin/ambebi        list (#posts-table)
-     /admin/ambebi/new    new story (#post-form without data-id)
-     /admin/ambebi/{id}   edit story: texts, publishing, cover, photos */
+/* Admin: new story (/admin/ambebi/new) or edit one (/admin/ambebi/{id}): texts, publishing, cover, photos.
+   Needs js/admin/admin.js (loaded by the admin layout). */
 (function () {
   var A = window.Admin;
   var T = A.T;
   var el = A.el;
 
-  /* "2026-12-25 14:30:00" -> "25.12.2026 14:30" */
-  function shortDate(value) {
-    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(value || "");
-    return m ? m[3] + "." + m[2] + "." + m[1] + " " + m[4] + ":" + m[5] : "";
-  }
-
-  function titleOf(item) {
-    var first = document.documentElement.lang === "en" ? item.title_en : item.title_ka;
-    return first || item.title_ka || item.title_en || T.admin_untitled;
-  }
-
-  /* --- List --- */
-  var table = document.getElementById("posts-table");
-  if (table) {
-    A.ready.then(function () {
-      return A.api("GET", "/admin/ambebi");
-    }).then(function (res) {
-      if (!res.ok) return A.show("error", A.messageOf(res));
-      if (!res.data.length) {
-        document.getElementById("posts-empty").hidden = false;
-        return;
-      }
-
-      var body = table.querySelector("tbody");
-      res.data.forEach(function (post) {
-        var editUrl = A.base + "/admin/ambebi/" + post.id;
-        var row = el("tr");
-
-        var thumb = el("td", { "class": "col-thumb" });
-        if (post.cover) thumb.appendChild(el("img", { src: post.cover, alt: "" }));
-        row.appendChild(thumb);
-
-        var title = el("td");
-        title.appendChild(el("a", { href: editUrl }, titleOf(post)));
-        row.appendChild(title);
-
-        var status = el("td");
-        status.appendChild(el("span", { "class": "status status-" + post.status }, T["admin_status_" + post.status]));
-        row.appendChild(status);
-        row.appendChild(el("td", {}, shortDate(post.published_at)));
-        row.appendChild(el("td", {}, String(post.photo_count)));
-
-        var actions = el("td", { "class": "col-actions" });
-        actions.appendChild(el("a", { href: editUrl }, T.admin_edit));
-        row.appendChild(actions);
-
-        body.appendChild(row);
-      });
-      table.hidden = false;
-    });
-  }
-
-  /* --- New / edit --- */
   var form = document.getElementById("post-form");
   if (form) {
     var id = form.getAttribute("data-id");
@@ -192,11 +137,5 @@
         A.show("error", A.messageOf(res));
       });
     });
-  }
-
-  /* "Deleted." after deleting from an edit page */
-  if (table && new URLSearchParams(location.search).get("deleted") !== null) {
-    A.show("notice", T.admin_deleted);
-    history.replaceState(null, "", location.pathname);
   }
 })();

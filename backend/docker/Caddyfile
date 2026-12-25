@@ -1,7 +1,7 @@
 # One site:
 #   /api/*      the JSON API (Slim, PHP-FPM)
 #   /uploads/*  uploaded photos
-#   real files  CSS, JS, images from ../ilia-homepage (served directly, never by PHP)
+#   real files  CSS, JS, images from public/ (served directly, never by PHP)
 #   the rest    pages (Slim renders views/): "/", "/ambebi", "/en/ambebi", ...
 # Development runs on plain HTTP (http://localhost:8080). For production, replace ":80" with the
 # domain name and Caddy gets an HTTPS certificate automatically.
@@ -53,20 +53,22 @@
 		file_server
 	}
 
-	# An existing file in ilia-homepage/ (not a folder, not the developer notes in *.md)
+	# An existing file in public/ (css/, js/, images/, favicon.ico). Never a folder, PHP
+	# (index.php would be sent as source code), a dotfile/dot-folder (.htaccess, .env) or notes (*.md):
+	# those fall through to Slim below, which answers 404.
 	@static {
 		file {
-			root /srv/site
+			root /var/www/html/public
 			try_files {path}
 		}
-		not path */ *.md
+		not path */ *.md *.php */.*
 	}
 	handle @static {
 		# Scripts and styles: the browser must ask each time whether they changed (cheap 304 if not).
 		# Without this, browsers guess and can run an old admin.js against new pages.
 		@code path *.js *.css
 		header @code Cache-Control "no-cache"
-		root * /srv/site
+		root * /var/www/html/public
 		file_server
 	}
 

@@ -1,13 +1,10 @@
-/* Admin pages (/admin..., also under /en/). Shared by all of them; loaded before the page's own script.
+/* Admin global: loaded by views/admin-layout.php on every admin page, before the page's own script.
+   window.Admin: interface text, API requests (with automatic token refresh), messages, uploads, photo grid.
 
-   Login (/admin/login): 1. username + password -> POST /api/auth/login sends an SMS code
-                         2. the code           -> POST /api/auth/verify logs in
-   The access token lives only in this page's memory. The refresh token is an httpOnly cookie
-   the script can't read; every admin page trades it for a fresh access token
-   (POST /api/auth/refresh). Log out: POST /api/auth/logout ends the session on the server.
-
-   Logged-in pages have #admin-page (hidden until the session is confirmed) and the admin bar.
-   Page scripts use window.Admin: Admin.ready.then(...), Admin.api(...), Admin.photoGrid(...). */
+   The access token lives only in this page's memory. The refresh token is an httpOnly cookie the script
+   can't read; every admin page trades it for a fresh access token (POST /api/auth/refresh).
+   Logged-in pages have #admin-page (hidden until the session is confirmed): Admin.ready resolves then,
+   or the visitor is sent to the login page. "Log out" in the top bar: POST /api/auth/logout. */
 (function () {
   var T = JSON.parse(document.getElementById("i18n").textContent);
   var lang = document.documentElement.lang;
@@ -253,98 +250,32 @@
     });
   }
 
-  /* --- Login page --- */
-  var loginForm = document.getElementById("login-form");
-  if (loginForm) {
-    var codeForm = document.getElementById("code-form");
-    var challenge = null;
+  /* "2026-12-25 14:30:00" -> "25.12.2026 14:30" */
+  function shortDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(value || "");
+    return m ? m[3] + "." + m[2] + "." + m[1] + " " + m[4] + ":" + m[5] : "";
+  }
 
-    if (new URLSearchParams(location.search).get("logged_out") !== null) {
-      show("notice", T.admin_logged_out);
-      history.replaceState(null, "", location.pathname);
-    }
-
-    var stepOne = function () {
-      challenge = null;
-      codeForm.reset();
-      codeForm.hidden = true;
-      loginForm.hidden = false;
-      document.getElementById(document.getElementById("username").value ? "password" : "username").focus();
-    };
-
-    /* Already logged in? Go straight to the admin home. */
-    refresh().then(function (loggedIn) {
-      if (loggedIn) location.replace(base + "/admin");
-      else stepOne();
-    });
-
-    loginForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var button = loginForm.querySelector("button");
-      show("error", "");
-      show("notice", "");
-      busy(button, true);
-
-      request("POST", "/auth/login", {
-        username: document.getElementById("username").value.trim(),
-        password: document.getElementById("password").value
-      }).then(function (res) {
-        busy(button, false);
-        if (!res.ok) {
-          show("error", messageOf(res));
-          document.getElementById("password").select();
-          return;
-        }
-
-        challenge = res.data.challenge;
-        document.getElementById("password").value = "";
-        document.getElementById("code-sent").textContent = fill(T.admin_code_sent, {
-          phone: res.data.phone,
-          minutes: Math.ceil(res.data.expires_in / 60)
-        });
-        loginForm.hidden = true;
-        codeForm.hidden = false;
-        document.getElementById("code").focus();
-      });
-    });
-
-    codeForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var button = codeForm.querySelector("button");
-      show("error", "");
-      busy(button, true);
-
-      request("POST", "/auth/verify", {
-        challenge: challenge,
-        code: document.getElementById("code").value.trim()
-      }).then(function (res) {
-        if (res.ok) {
-          location.replace(base + "/admin");
-          return;
-        }
-        busy(button, false);
-        show("error", messageOf(res));
-        document.getElementById("code").select();
-      });
-    });
-
-    document.getElementById("start-over").addEventListener("click", function (e) {
-      e.preventDefault();
-      show("error", "");
-      stepOne();
-    });
+  /* A story's or album's title in the page language, else the other one */
+  function titleOf(item) {
+    var first = document.documentElement.lang === "en" ? item.title_en : item.title_ka;
+    return first || item.title_ka || item.title_en || T.admin_untitled;
   }
 
   window.Admin = {
     T: T,
     base: base,
     ready: ready,
+    request: request,
+    refresh: refresh,
     api: api,
     el: el,
     fill: fill,
     show: show,
     busy: busy,
     messageOf: messageOf,
+    shortDate: shortDate,
+    titleOf: titleOf,
     uploadAll: uploadAll,
     photoGrid: photoGrid
   };

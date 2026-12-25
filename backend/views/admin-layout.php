@@ -1,10 +1,11 @@
 <?php
 /**
  * Admin frame, separate from the public site: top bar (brand, view site, language, user, log out),
- * sidebar (Dashboard, Ambebi, Albums) and a wide content area. Styles: ilia-homepage/admin.css.
+ * sidebar (Dashboard, Ambebi, Albums) and a wide content area. Styles: public/css/admin.css.
+ * Scripts: js/admin/admin.js (global) + the page's own ($scripts).
  * With $bare (the login page) only a centered box is shown.
  * Optional from the controller: $title, $section (active sidebar item), $scripts.
- * admin.js fills #admin-user and runs #logout.
+ * js/admin/admin.js fills #admin-user and runs #logout.
  *
  * @var string $lang  @var string $path  @var string $content
  * @var callable $t  @var callable $e  @var callable $url  @var \App\Helpers\Translator $translator
@@ -28,7 +29,7 @@ $pageTitle = (isset($title) && $title !== '' ? $title . ' | ' : '') . $t('admin.
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/images/edelweiss.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="<?= !empty($bare) ? 'adm adm-bare' : 'adm' ?>">
 <?php
@@ -82,6 +83,8 @@ $langSwitch = function () use ($lang, $path, $url, $e): void {
   </div>
 <?php endif ?>
   <script id="i18n" type="application/json"><?= json_encode($translator->group('js.'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  <!-- Admin global script first, then the page's own ($scripts from the controller) -->
+  <script src="/js/admin/admin.js"></script>
 <?php foreach ($scripts ?? [] as $script): ?>
   <script src="<?= $e($script) ?>"></script>
 <?php endforeach ?>

@@ -2,7 +2,8 @@
 /**
  * Shared page frame: head, banner with language switch, tabs, footer.
  * Page content arrives in $content. Optional from the controller:
- *   $title (page name), $description, $nav (active tab), $scripts (script URLs to load),
+ *   $title (page name), $description, $nav (active tab), $scripts (the page's own scripts,
+ *   loaded after the global js/site.js),
  *   $noindex (true = keep search engines out, for admin pages)
  *
  * @var string $lang  @var string $path  @var string $content  @var array $site
@@ -34,7 +35,7 @@ $pageTitle = isset($title) && $title !== '' ? $title . ' | ' . $t('site.name') :
 <?php endforeach ?>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/images/edelweiss.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
   <div class="page">
@@ -81,6 +82,8 @@ $pageTitle = isset($title) && $title !== '' ? $title . ' | ' . $t('site.name') :
     </footer>
   </div>
   <script id="i18n" type="application/json"><?= json_encode($translator->group('js.'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  <!-- Global script first, then the page's own ($scripts from the controller) -->
+  <script src="/js/site.js"></script>
 <?php foreach ($scripts ?? [] as $script): ?>
   <script src="<?= $e($script) ?>"></script>
 <?php endforeach ?>

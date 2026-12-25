@@ -1,7 +1,7 @@
 <?php
 /**
  * One album: every photo as a thumbnail; a click opens it large in a lightbox.
- * Filled in by ilia-homepage/albums.js from GET /api/albums/{id}.
+ * Filled in by js/albums/show.js from GET /api/albums/{id}.
  * @var int $albumId @var string $title @var callable $t @var callable $e @var callable $url
  */
 ?>

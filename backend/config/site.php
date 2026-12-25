@@ -10,7 +10,7 @@ return [
 
     'email' => 'ilia.tatarashvili@mail.com',
 
-    // 88x31 footer badges, left to right. Images are in ilia-homepage/images/badges/.
+    // 88x31 footer badges, left to right. Images are in public/images/badges/.
     // 'href' is optional: a badge with one becomes a link (a page path, made language-aware).
     'badges' => [
         ['src' => 'edelweiss-powered.svg', 'alt' => 'Edelweiss powered'],

@@ -1,5 +1,5 @@
 <?php
-/** Admin: list of Ambebi, filled in by admin-ambebi.js. @var callable $t @var callable $e @var callable $url */
+/** Admin: list of Ambebi, filled in by js/admin/ambebi/index.js. @var callable $t @var callable $e @var callable $url */
 ?>
       <div class="adm-head">
         <h1><?= $e($t('admin.ambebi_title')) ?></h1>

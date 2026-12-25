@@ -19,8 +19,8 @@ use Slim\Exception\HttpNotFoundException;
  */
 class PageController
 {
-    // Every admin page: its own layout (views/admin-layout.php), kept out of search engines,
-    // run by admin.js (+ its own script). 'section' marks the active sidebar item.
+    // Every admin page: its own layout (views/admin-layout.php, which loads js/admin/admin.js),
+    // kept out of search engines. 'scripts' = the page's own script; 'section' = the active sidebar item.
     private const ADMIN = ['noindex' => true, 'layout' => 'admin-layout'];
 
     public function __construct(
@@ -48,7 +48,7 @@ class PageController
         return $this->view->render($request, $response, 'albums', [
             'nav'     => 'albums',
             'title'   => $this->t->get('nav.albums'),
-            'scripts' => ['/albums.js'],
+            'scripts' => ['/js/albums/index.js'],
         ]);
     }
 
@@ -66,7 +66,7 @@ class PageController
             'nav'     => 'albums',
             'title'   => $title,
             'albumId' => $id,
-            'scripts' => ['/albums.js'],
+            'scripts' => ['/js/albums/show.js'],
         ]);
     }
 
@@ -75,7 +75,7 @@ class PageController
         return $this->view->render($request, $response, 'ambebi', [
             'nav'     => 'ambebi',
             'title'   => $this->t->get('nav.ambebi'),
-            'scripts' => ['/ambebi.js'],
+            'scripts' => ['/js/ambebi/index.js'],
         ]);
     }
 
@@ -93,7 +93,7 @@ class PageController
             'nav'     => 'ambebi',
             'title'   => $title,
             'postId'  => $id,
-            'scripts' => ['/ambebi.js'],
+            'scripts' => ['/js/ambebi/show.js'],
         ]);
     }
 
@@ -107,7 +107,7 @@ class PageController
         return $this->view->render($request, $response, 'admin-login', self::ADMIN + [
             'bare'    => true,   // no sidebar or top bar: just the login box
             'title'   => $this->t->get('admin.login_title'),
-            'scripts' => ['/admin.js'],
+            'scripts' => ['/js/admin/login.js'],
         ]);
     }
 
@@ -116,7 +116,7 @@ class PageController
         return $this->view->render($request, $response, 'admin', self::ADMIN + [
             'section' => 'dashboard',
             'title'   => $this->t->get('admin.dashboard'),
-            'scripts' => ['/admin.js', '/admin-dashboard.js'],
+            'scripts' => ['/js/admin/dashboard.js'],
         ]);
     }
 
@@ -125,7 +125,7 @@ class PageController
         return $this->view->render($request, $response, 'admin-posts', self::ADMIN + [
             'section' => 'ambebi',
             'title'   => $this->t->get('admin.ambebi_title'),
-            'scripts' => ['/admin.js', '/admin-ambebi.js'],
+            'scripts' => ['/js/admin/ambebi/index.js'],
         ]);
     }
 
@@ -137,7 +137,7 @@ class PageController
             'section' => 'ambebi',
             'title'   => $this->t->get($id ? 'admin.edit_post' : 'admin.new_post'),
             'postId'  => $id,
-            'scripts' => ['/admin.js', '/admin-ambebi.js'],
+            'scripts' => ['/js/admin/ambebi/edit.js'],
         ]);
     }
 
@@ -146,7 +146,7 @@ class PageController
         return $this->view->render($request, $response, 'admin-albums', self::ADMIN + [
             'section' => 'albums',
             'title'   => $this->t->get('admin.albums_title'),
-            'scripts' => ['/admin.js', '/admin-albums.js'],
+            'scripts' => ['/js/admin/albums/index.js'],
         ]);
     }
 
@@ -158,7 +158,7 @@ class PageController
             'section' => 'albums',
             'title'   => $this->t->get($id ? 'admin.edit_album' : 'admin.new_album'),
             'albumId' => $id,
-            'scripts' => ['/admin.js', '/admin-albums.js'],
+            'scripts' => ['/js/admin/albums/edit.js'],
         ]);
     }
 }

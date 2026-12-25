@@ -1,5 +1,5 @@
 <?php
-/** Admin login in two steps, run by ilia-homepage/admin.js. Shown in the bare admin layout. @var callable $t @var callable $e */
+/** Admin login in two steps, run by js/admin/login.js. Shown in the bare admin layout. @var callable $t @var callable $e */
 ?>
       <h1><?= $e($t('admin.login_title')) ?></h1>
       <p class="meta"><?= $e($t('admin.login_lead')) ?></p>

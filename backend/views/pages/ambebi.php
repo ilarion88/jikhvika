@@ -1,5 +1,5 @@
 <?php
-/** Ambebi list, filled in by ilia-homepage/ambebi.js from GET /api/ambebi. @var callable $t @var callable $e */
+/** Ambebi list, filled in by js/ambebi/index.js from GET /api/ambebi. @var callable $t @var callable $e */
 ?>
       <h1><?= $e($t('nav.ambebi')) ?></h1>
       <p class="lead"><?= $e($t('ambebi.lead')) ?></p>

@@ -39,7 +39,7 @@ $authLimit = new RateLimitMiddleware($limiter, $translator, 'auth',
 | Pages (HTML views)
 |--------------------------------------------------------------------------
 | Georgian without a prefix ("/ambebi"), other languages with one ("/en/ambebi").
-| Static files (CSS, JS, images) never reach PHP: Caddy serves them from ilia-homepage/.
+| Static files (CSS, JS, images) never reach PHP: Caddy serves them from public/.
 */
 $pages = function (RouteCollectorProxy $page) {
     $page->get('[/]', [PageController::class, 'home']);

@@ -6,7 +6,7 @@ namespace App\Helpers;
 
 /**
  * Interface text (menus, buttons, messages) in the request language.
- * Strings live in App/Lang/{ka,en}.php; a missing key falls back to the other language, then to the key itself.
+ * Strings live in lang/{ka,en}.php; a missing key falls back to the other language, then to the key itself.
  */
 class Translator
 {
@@ -70,6 +70,6 @@ class Translator
 
     private function load(string $lang): array
     {
-        return $this->messages[$lang] ??= require APP_ROOT . "/App/Lang/{$lang}.php";
+        return $this->messages[$lang] ??= require APP_ROOT . "/lang/{$lang}.php";
     }
 }

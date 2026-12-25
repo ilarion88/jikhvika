@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // Builds the Slim app (middleware + routes). Used by public/index.php.
 
-use App\Exceptions\ApiErrorHandler;
+use App\Handlers\ApiErrorHandler;
 use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Factory\AppFactory;

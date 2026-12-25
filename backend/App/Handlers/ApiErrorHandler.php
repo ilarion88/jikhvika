@@ -2,8 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions;
+namespace App\Handlers;
 
+use App\Exceptions\AuthenticationException;
+use App\Exceptions\AuthorizationException;
+use App\Exceptions\ConflictException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ServiceUnavailableException;
+use App\Exceptions\TooManyRequestsException;
+use App\Exceptions\ValidationException;
 use App\Helpers\LanguageContext;
 use App\Helpers\Translator;
 use App\Helpers\View;

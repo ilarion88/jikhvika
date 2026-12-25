@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Exceptions\ApiErrorHandler;
+use App\Handlers\ApiErrorHandler;
 use App\Helpers\LanguageContext;
 use App\Helpers\Translator;
 use App\Helpers\View;
+use App\Infrastructure\Database\UnitOfWork;
+use App\Infrastructure\Database\UnitOfWorkInterface;
 use App\Infrastructure\Sms\LogSmsSender;
 use App\Infrastructure\Sms\SmsSenderInterface;
 use App\Infrastructure\Sms\UbillSmsSender;
@@ -22,8 +24,6 @@ use App\Repositories\PostRepository;
 use App\Repositories\PostRepositoryInterface;
 use App\Repositories\TokenRepository;
 use App\Repositories\TokenRepositoryInterface;
-use App\Repositories\UnitOfWork;
-use App\Repositories\UnitOfWorkInterface;
 use App\Repositories\UserRepository;
 use App\Repositories\UserRepositoryInterface;
 use DI\ContainerBuilder;

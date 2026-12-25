@@ -12,12 +12,12 @@ use App\Exceptions\NotFoundException;
 use App\Exceptions\ServiceUnavailableException;
 use App\Exceptions\TooManyRequestsException;
 use App\Helpers\Translator;
+use App\Infrastructure\Database\UnitOfWorkInterface;
 use App\Infrastructure\Sms\SmsNotSentException;
 use App\Infrastructure\Sms\SmsRateLimitedException;
 use App\Infrastructure\Sms\SmsSenderInterface;
 use App\Repositories\LoginCodeRepositoryInterface;
 use App\Repositories\TokenRepositoryInterface;
-use App\Repositories\UnitOfWorkInterface;
 use App\Repositories\UserRepositoryInterface;
 use Firebase\JWT\JWT;
 

@@ -15,7 +15,7 @@ use Throwable;
  * Every view gets:
  *   $lang        current language ("ka" / "en")
  *   $path        the page path without language prefix ("/ambebi")
- *   $t('key')    interface text (App/Lang), with {placeholders}: $t('key', ['n' => 3])
+ *   $t('key')    interface text (lang/), with {placeholders}: $t('key', ['n' => 3])
  *   $e($text)    HTML-escape. Use it for everything that isn't fixed markup.
  *   $url('/x')   page link in the current language; $url('/x', 'en') in another one
  *   $site        config/site.php

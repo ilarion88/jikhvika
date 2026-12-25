@@ -8,11 +8,14 @@ use App\Helpers\Translator;
 use App\Helpers\View;
 use App\Infrastructure\Sms\LogSmsSender;
 use App\Infrastructure\Sms\SmsSenderInterface;
+use App\Infrastructure\Sms\UbillSmsSender;
 use App\Infrastructure\Storage\FileStorageInterface;
 use App\Infrastructure\Storage\LocalFileStorage;
 use App\Infrastructure\Storage\PathResolver;
 use App\Repositories\AlbumRepository;
 use App\Repositories\AlbumRepositoryInterface;
+use App\Repositories\DashboardRepository;
+use App\Repositories\DashboardRepositoryInterface;
 use App\Repositories\LoginCodeRepository;
 use App\Repositories\LoginCodeRepositoryInterface;
 use App\Repositories\PostRepository;
@@ -91,7 +94,7 @@ $containerBuilder->addDefinitions([
         return new \RKA\Middleware\IpAddress(true, array_filter($trustedProxies));
     },
 
-    // SMS for login codes. Add the real provider here once its API is known.
+    // SMS for login codes: "ubill" sends real SMS, "log" (development only) writes them to the log
     SmsSenderInterface::class => function (ContainerInterface $c) {
         $driver = $_ENV['SMS_DRIVER'] ?? 'log';
 
@@ -101,8 +104,25 @@ $containerBuilder->addDefinitions([
 
         return match ($driver) {
             'log'   => $c->get(LogSmsSender::class),
+            'ubill' => $c->get(UbillSmsSender::class),
             default => throw new RuntimeException("Unknown SMS_DRIVER '{$driver}'"),
         };
+    },
+
+    UbillSmsSender::class => function (ContainerInterface $c) {
+        $key = trim($_ENV['UBILL_API_KEY'] ?? '');
+        $brandId = trim($_ENV['UBILL_BRAND_ID'] ?? '');
+
+        if ($key === '' || !ctype_digit($brandId)) {
+            throw new RuntimeException('uBill needs UBILL_API_KEY and a numeric UBILL_BRAND_ID in .env (see env.sample)');
+        }
+
+        return new UbillSmsSender(
+            $key,
+            (int)$brandId,
+            $c->get(LoggerInterface::class),
+            ($_ENV['UBILL_BASE_URL'] ?? '') ?: 'https://api.ubill.dev',
+        );
     },
 
     // Interfaces
@@ -112,6 +132,7 @@ $containerBuilder->addDefinitions([
     LoginCodeRepositoryInterface::class => DI\autowire(LoginCodeRepository::class),
     PostRepositoryInterface::class      => DI\autowire(PostRepository::class),
     AlbumRepositoryInterface::class     => DI\autowire(AlbumRepository::class),
+    DashboardRepositoryInterface::class => DI\autowire(DashboardRepository::class),
     FileStorageInterface::class         => DI\autowire(LocalFileStorage::class),
 ]);
 

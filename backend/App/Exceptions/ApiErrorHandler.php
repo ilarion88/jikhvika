@@ -54,6 +54,8 @@ class ApiErrorHandler
         } elseif ($exception instanceof TooManyRequestsException) {
             $statusCode = 429;
             $retryAfter = $exception->retryAfter;
+        } elseif ($exception instanceof ServiceUnavailableException) {
+            $statusCode = 503;
         } elseif ($exception instanceof NotFoundException) {
             $statusCode = 404;
             $errors = $exception->errors;
@@ -73,8 +75,9 @@ class ApiErrorHandler
                 'uri' => (string) $request->getUri(),
             ]);
 
-            // Server errors can contain SQL, paths or config details: never show them to visitors
-            if (!$displayErrorDetails) {
+            // Server errors can contain SQL, paths or config details: never show them to visitors.
+            // ServiceUnavailableException carries a safe, translated message on purpose.
+            if (!$displayErrorDetails && !$exception instanceof ServiceUnavailableException) {
                 $message = 'Something went wrong on the server. Please try again later.';
             }
         }

@@ -1,14 +1,15 @@
 <?php
 /** Admin: list of Ambebi, filled in by admin-ambebi.js. @var callable $t @var callable $e @var callable $url */
 ?>
-<?php require __DIR__ . '/../partials/admin-bar.php' ?>
-      <h1><?= $e($t('admin.ambebi_title')) ?></h1>
+      <div class="adm-head">
+        <h1><?= $e($t('admin.ambebi_title')) ?></h1>
+        <a class="button" href="<?= $e($url('/admin/ambebi/new')) ?>"><?= $e($t('admin.add_post')) ?></a>
+      </div>
 
       <p class="meta" id="admin-loading"><?= $e($t('js.loading')) ?></p>
       <div id="admin-page" hidden>
         <p class="notice" id="notice" role="status" hidden></p>
         <p class="error" id="error" role="alert" hidden></p>
-        <p><a class="button" href="<?= $e($url('/admin/ambebi/new')) ?>"><?= $e($t('admin.add_post')) ?></a></p>
 
         <table class="admin-table" id="posts-table" hidden>
           <thead>

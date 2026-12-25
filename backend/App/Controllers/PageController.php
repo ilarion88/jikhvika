@@ -19,8 +19,9 @@ use Slim\Exception\HttpNotFoundException;
  */
 class PageController
 {
-    // Every admin page: kept out of search engines, run by admin.js (+ its own script)
-    private const ADMIN = ['noindex' => true, 'admin' => true];
+    // Every admin page: its own layout (views/admin-layout.php), kept out of search engines,
+    // run by admin.js (+ its own script). 'section' marks the active sidebar item.
+    private const ADMIN = ['noindex' => true, 'layout' => 'admin-layout'];
 
     public function __construct(
         private View $view,
@@ -104,6 +105,7 @@ class PageController
     public function adminLogin(Request $request, Response $response): Response
     {
         return $this->view->render($request, $response, 'admin-login', self::ADMIN + [
+            'bare'    => true,   // no sidebar or top bar: just the login box
             'title'   => $this->t->get('admin.login_title'),
             'scripts' => ['/admin.js'],
         ]);
@@ -112,14 +114,16 @@ class PageController
     public function admin(Request $request, Response $response): Response
     {
         return $this->view->render($request, $response, 'admin', self::ADMIN + [
-            'title'   => $this->t->get('admin.title'),
-            'scripts' => ['/admin.js'],
+            'section' => 'dashboard',
+            'title'   => $this->t->get('admin.dashboard'),
+            'scripts' => ['/admin.js', '/admin-dashboard.js'],
         ]);
     }
 
     public function adminPosts(Request $request, Response $response): Response
     {
         return $this->view->render($request, $response, 'admin-posts', self::ADMIN + [
+            'section' => 'ambebi',
             'title'   => $this->t->get('admin.ambebi_title'),
             'scripts' => ['/admin.js', '/admin-ambebi.js'],
         ]);
@@ -130,6 +134,7 @@ class PageController
         $id = $args['id'] === 'new' ? null : (int)$args['id'];
 
         return $this->view->render($request, $response, 'admin-post-edit', self::ADMIN + [
+            'section' => 'ambebi',
             'title'   => $this->t->get($id ? 'admin.edit_post' : 'admin.new_post'),
             'postId'  => $id,
             'scripts' => ['/admin.js', '/admin-ambebi.js'],
@@ -139,6 +144,7 @@ class PageController
     public function adminAlbums(Request $request, Response $response): Response
     {
         return $this->view->render($request, $response, 'admin-albums', self::ADMIN + [
+            'section' => 'albums',
             'title'   => $this->t->get('admin.albums_title'),
             'scripts' => ['/admin.js', '/admin-albums.js'],
         ]);
@@ -149,6 +155,7 @@ class PageController
         $id = $args['id'] === 'new' ? null : (int)$args['id'];
 
         return $this->view->render($request, $response, 'admin-album-edit', self::ADMIN + [
+            'section' => 'albums',
             'title'   => $this->t->get($id ? 'admin.edit_album' : 'admin.new_album'),
             'albumId' => $id,
             'scripts' => ['/admin.js', '/admin-albums.js'],

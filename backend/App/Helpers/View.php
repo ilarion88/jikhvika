@@ -9,7 +9,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Throwable;
 
 /**
- * Renders a page: views/pages/{page}.php inside views/layout.php (plain PHP templates).
+ * Renders a page: views/pages/{page}.php inside views/layout.php (plain PHP templates),
+ * or inside views/admin-layout.php for the admin pages ($data['layout']).
  *
  * Every view gets:
  *   $lang        current language ("ka" / "en")
@@ -45,8 +46,11 @@ class View
             'translator' => $this->translator,
         ];
 
+        // Public pages use views/layout.php; the admin pages pass 'layout' => 'admin-layout'
+        $layout = $data['layout'] ?? 'layout';
+
         $vars['content'] = $this->capture("pages/{$page}", $vars);
-        $html = $this->capture('layout', $vars);
+        $html = $this->capture($layout, $vars);
 
         $response->getBody()->write($html);
 

@@ -46,7 +46,9 @@
 	}
 
 	# Uploaded photos. PHP stores them under random names after checking the file type.
+	# A name never gets new content, so browsers may keep them for a year.
 	handle /uploads/* {
+		header Cache-Control "public, max-age=31536000, immutable"
 		root * /srv
 		file_server
 	}
@@ -60,6 +62,10 @@
 		not path */ *.md
 	}
 	handle @static {
+		# Scripts and styles: the browser must ask each time whether they changed (cheap 304 if not).
+		# Without this, browsers guess and can run an old admin.js against new pages.
+		@code path *.js *.css
+		header @code Cache-Control "no-cache"
 		root * /srv/site
 		file_server
 	}

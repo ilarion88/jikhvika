@@ -6,7 +6,7 @@ declare(strict_types=1);
 return [
     // The date the site last changed ("YYYY-MM-DD"). Change it whenever you change the site.
     // Every footer shows it as "Last updated".
-    'updated' => '2026-12-25',
+    'updated' => '2026-12-26',
 
     'email' => 'ilia.tatarashvili@mail.com',
 

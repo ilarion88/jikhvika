@@ -80,7 +80,7 @@ $pageTitle = isset($title) && $title !== '' ? $title . ' | ' . $t('site.name') :
       </div>
     </footer>
   </div>
-  <script id="i18n" type="application/json">\<?= json_encode($translator->group('js.'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  <script id="i18n" type="application/json"><?= json_encode($translator->group('js.'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <?php foreach ($scripts ?? [] as $script): ?>
   <script src="<?= $e($script) ?>"></script>
 <?php endforeach ?>

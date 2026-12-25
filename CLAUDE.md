@@ -14,7 +14,7 @@ A personal website in two languages (Georgian and English), with an admin backen
   2. `/uploads/*` → uploaded photos
   3. an existing file in `ilia-homepage/` → served as is (`*.md` hidden)
   4. everything else → Slim (pages)
-- **Hosting:** AWS, planned. The production setup (domain `.ge`, HTTPS in Caddy, `APP_ENV=production`, real SMS driver, secrets) is still to do.
+- **Hosting:** AWS, planned. The production setup (domain `.ge`, HTTPS in Caddy, `APP_ENV=production`, `SMS_DRIVER=ubill`, secrets) is still to do.
 
 ## Running it
 ```
@@ -29,6 +29,7 @@ docker compose exec app php bin/create-admin.php --username=<name> --phone=+995.
 - `vendor/` lives in a Docker volume, so the IDE flags Composer classes as unknown. That is expected; check syntax with `docker compose exec app php -l <file>`.
 - The SQL in `docker/mysql/initdb/` only runs on an empty database. For an existing one, run a new file by hand: `docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" jikhvika' < docker/mysql/initdb/0X-....sql`. To start over in development: `docker compose down -v`.
 - After editing `docker/Caddyfile`: `docker compose restart web`.
+- Caching: `.js`/`.css` are sent with `Cache-Control: no-cache` (the browser revalidates every time, a 304 when unchanged), so a changed script is never run against new pages from a stale copy. `/uploads/*` is cached for a year (random file names never change content).
 
 ## Languages
 - `App/Helpers/LanguageContext`: `SUPPORTED = ['ka', 'en']`, `DEFAULT = 'ka'` (no URL prefix).
@@ -50,7 +51,7 @@ docker compose exec app php bin/create-admin.php --username=<name> --phone=+995.
 - On the site an album shows only when it is published **and** has at least one photo. Newest first.
 - Cover: the chosen photo (`cover_photo_id`), else the first photo. Deleting the cover photo sets it back to the first (`ON DELETE SET NULL`).
 - `GET /api/albums` → `[{id, title, place, cover (thumbnail), photo_count}]`. `GET /api/albums/{id}` → `{id, title, place, photos: [{url, thumb, caption}]}`.
-- Pages: `/albums` (covers) and `/albums/{id}` (viewer, `#3` = photo 3, arrow keys); both via `ilia-homepage/albums.js`. Unknown or unpublished id → 404.
+- Pages: `/albums` (covers) and `/albums/{id}` (all photos as thumbnails, several per row; a click opens the photo large in a lightbox over the page with Previous/Next, "Photo 3 of 12", ←/→ keys, Esc / × / backdrop click to close; `#3` opens photo 3 directly); both via `ilia-homepage/albums.js`. Unknown or unpublished id → 404.
 
 ## Photos (uploads)
 - `App/Services/ImageService`: checks the real type from the content (JPG, PNG, WebP; never SVG), max 15 MB and 36 megapixels, then decodes and re-encodes. That fixes the EXIF orientation, makes transparency white, and drops all metadata (GPS).
@@ -61,14 +62,16 @@ docker compose exec app php bin/create-admin.php --username=<name> --phone=+995.
 
 ## Admin pages
 - `/admin/login` (`/en/admin/login`): step 1 username + password, step 2 the SMS code (with "« Start over"). Already logged in → goes to `/admin`.
-- `/admin`: home with links to Ambebi and Albums. Every logged-in admin page has the admin bar (Admin | Ambebi | Albums | logged in as … | Log out). Not logged in → `/admin/login`.
+- The admin is separate from the public site: its own layout `views/admin-layout.php` and stylesheet `ilia-homepage/admin.css` (the public `layout.php` / `style.css` are not used). Top bar: brand, "View site ↗", language switch, logged-in user, Log out. Left sidebar: Dashboard, Ambebi, Albums (a row of tabs on narrow screens). Controllers pass `'layout' => 'admin-layout'` and `'section'` (active sidebar item); the login page passes `'bare' => true` (centered box only).
+- `/admin`: dashboard with counts from `GET /api/admin/stats` (published / draft / scheduled stories, albums and how many are visible, photos) and quick actions. Not logged in → `/admin/login`.
 - `/admin/ambebi`: list (title, status: published / draft / scheduled, date, photo count). `/admin/ambebi/new`, `/admin/ambebi/{id}`: both languages side by side, published + date, cover photo, more photos with captions (ka/en), delete.
 - `/admin/albums`: list. `/admin/albums/new`, `/admin/albums/{id}`: title and place in both languages, published, photos with captions, "Make cover", delete.
 - A new story or album is saved first (to get an id), then the page reloads as its edit page, where photos can be added.
-- Scripts: `ilia-homepage/admin.js` (shared core `window.Admin`: `ready`, `api`, `uploadAll`, `photoGrid`; login; log out) + `admin-ambebi.js` / `admin-albums.js`.
+- Scripts: `ilia-homepage/admin.js` (shared core `window.Admin`: `ready`, `api`, `uploadAll`, `photoGrid`; login; log out) + `admin-dashboard.js` / `admin-ambebi.js` / `admin-albums.js`.
 - The access token is kept only in page memory (never localStorage); every admin page gets a fresh one from `POST /api/auth/refresh` using the httpOnly cookie. `Admin.api` refreshes once on a 401 (the token lasts 15 minutes), so long editing sessions keep working.
 - Logging out → `/admin/login?logged_out` shows "You have logged out."
 - Admin API (JWT + admin role), JSON except uploads:
+  - Dashboard: `GET /api/admin/stats` → `{posts: {published, draft, scheduled}, albums: {total, visible}, photos: {albums, ambebi}}`
   - Ambebi: `GET|POST /api/admin/ambebi`, `GET|PUT|DELETE /api/admin/ambebi/{id}`, `POST|DELETE …/{id}/cover`, `POST …/{id}/photos`, `PUT|DELETE …/{id}/photos/{photoId}`
   - Albums: `GET|POST /api/admin/albums`, `GET|PUT|DELETE /api/admin/albums/{id}`, `PUT …/{id}/cover {photo_id}`, `POST …/{id}/photos`, `PUT|DELETE …/{id}/photos/{photoId}`
   - Form checks (`Services/ContentInput`) and their messages follow `?lang=`. PUT replaces all fields, like the forms send them.
@@ -86,8 +89,16 @@ docker compose exec app php bin/create-admin.php --username=<name> --phone=+995.
 - Cookies exist only under `/api/auth`, for the admin. Public visitors get none (the "No cookies / no trackers" badge must stay true).
 
 ## SMS
-- `App/Infrastructure/Sms/SmsSenderInterface` is chosen by `SMS_DRIVER` in `config/container.php`.
-- `log` (for now, Ilia's decision) writes the message, including the code, to `storage/logs/app-<date>.log`. It is refused when `APP_ENV=production`, so a real provider must be added before going live: a new class implementing `SmsSenderInterface`, with its key in `.env`.
+- `App/Infrastructure/Sms/SmsSenderInterface` is chosen by `SMS_DRIVER` in `config/container.php`:
+  - `ubill`: real SMS through uBill (`UbillSmsSender`, docs https://ubill.ge/api-docs). Needs `UBILL_API_KEY` and `UBILL_BRAND_ID` in `.env`; the app refuses to start the driver without them.
+  - `log`: development only. Writes the message, including the code, to `storage/logs/app-<date>.log`. Refused when `APP_ENV=production`.
+- uBill call: `POST https://api.ubill.dev/v1/sms/send`, header `key`, JSON `{brandID, numbers: ["995599123456"], text, otp: true}`. Numbers go without `+`. `otp: true` gives top priority and uBill's per-number OTP protection; use it only for login codes.
+- `UBILL_BRAND_ID` is the ID of a sender name registered in uBill and **approved** by them. `docker compose exec app php bin/ubill-check.php` shows the balance and the sender names with IDs and approval status; `--send=+995...` sends one test SMS.
+- Failures: uBill's OTP cooldown (statusID 47) → `SmsRateLimitedException` → 429 "wait N seconds" (`sms.cooldown`, `Retry-After`). Anything else (wrong key or brand, no balance, uBill down; statusIDs 10–99, HTTP 401/403/429) → `SmsNotSentException` → 503 "the SMS code could not be sent" (`sms.failed`, shown via `ServiceUnavailableException`). The real reason is in the log.
+- The uBill driver never logs the message text (it holds the code) and masks the number.
+- `UBILL_BASE_URL` points the driver at a fake server for tests; leave it empty.
+- Differs from the docs: `GET /v1/sms/brandNames` answers `{"statusID": 0, "brands": [...]}`. The key goes in the `key` header (works there; keep it out of URLs).
+- uBill may refuse calls from IP addresses not allowed in the account (HTTP 403): on AWS, allow the server's IP in uBill if needed.
 
 ## Conventions
 - Responses: `App\Helpers\ApiResponse` (`{success, status, data, error}`).
@@ -108,10 +119,12 @@ jikhvika/
 ├── .gitignore                     OS/editor files (backend has its own)
 ├── ilia-homepage/                 static front-end files (served by Caddy at /)
 │   ├── CLAUDE.md                  front-end rules (design, footer, badges, languages)
-│   ├── style.css                  all styles
-│   ├── albums.js                  album list + photo viewer, from /api/albums
+│   ├── style.css                  public site styles
+│   ├── admin.css                  admin panel styles (separate look)
+│   ├── albums.js                  album list + album page (photo grid + lightbox), from /api/albums
 │   ├── ambebi.js                  Ambebi list + story, from /api/ambebi
 │   ├── admin.js                   admin core (window.Admin), login (2 steps), log out
+│   ├── admin-dashboard.js         admin: dashboard counts
 │   ├── admin-ambebi.js            admin: Ambebi list + edit (texts, cover, photos)
 │   ├── admin-albums.js            admin: albums list + edit (texts, photos, cover)
 │   ├── favicon.ico
@@ -119,31 +132,35 @@ jikhvika/
 └── backend/                       Slim 4 app (pages + API) + Docker
     ├── App/
     │   ├── Controllers/           PageController (pages), PostController + AlbumController (public API),
-    │   │                          AdminPostController + AdminAlbumController (admin API),
+    │   │                          AdminPostController + AdminAlbumController + AdminDashboardController (admin API),
     │   │                          UserController (API: login, verify, refresh, logout, me)
     │   ├── DTOs/                  LoginRequest, VerifyCodeRequest, UserAuth, RefreshToken, LoginCode
     │   ├── Entities/              UserEntity, PostEntity, AlbumEntity, PhotoEntity
     │   ├── Enums/                 Role
     │   ├── Exceptions/            ApiErrorHandler (JSON + HTML error pages) + typed exceptions
+    │   │                          (incl. ServiceUnavailable: 503 with a safe, translated message)
     │   ├── Helpers/               ApiResponse, RefreshCookie, LanguageContext, Translator, View
     │   ├── Infrastructure/
-    │   │   ├── Sms/               SmsSenderInterface, LogSmsSender (dev)
+    │   │   ├── Sms/               SmsSenderInterface, UbillSmsSender (uBill), LogSmsSender (dev),
+    │   │   │                      SmsNotSentException, SmsRateLimitedException
     │   │   └── Storage/           FileStorageInterface, LocalFileStorage, PathResolver
     │   ├── Lang/                  ka.php, en.php (interface text)
     │   ├── Middleware/            Auth (JWT), Role, RateLimit (MySQL), RequestLogger,
     │   │                          Language (API), PathLanguage (pages)
-    │   ├── Repositories/          Base, UnitOfWork, User, Token (sessions), LoginCode, Post, Album (+ interfaces),
+    │   ├── Repositories/          Base, UnitOfWork, User, Token (sessions), LoginCode, Post, Album, Dashboard (+ interfaces),
     │   │                          Photo (base) → PostPhoto, AlbumPhoto
     │   └── Services/              UserService (login flow), PostService + AlbumService (public),
-    │                              AdminPostService + AdminAlbumService, ImageService (uploads),
+    │                              AdminPostService + AdminAlbumService + AdminDashboardService, ImageService (uploads),
     │                              ContentInput (admin form checks), RateLimiter, Validator
     ├── views/
-    │   ├── layout.php             head, banner + language switch, tabs, footer
-    │   ├── partials/admin-bar.php the bar on logged-in admin pages
+    │   ├── layout.php             public: head, banner + language switch, tabs, footer
+    │   ├── admin-layout.php       admin: top bar, sidebar, content (or the bare login box)
     │   └── pages/                 home, projects, albums, album, ambebi, ambebi-post, error,
     │                              admin, admin-login, admin-posts, admin-post-edit,
     │                              admin-albums, admin-album-edit
-    ├── bin/create-admin.php       create/update the admin user
+    ├── bin/
+    │   ├── create-admin.php       create/update the admin user
+    │   └── ubill-check.php        uBill setup check: balance, sender names (IDs), optional test SMS
     ├── config/                    bootstrap, container (DI), app (middleware), routes, site (footer settings)
     ├── docker/
     │   ├── Caddyfile              routing (api / uploads / static / pages), security headers

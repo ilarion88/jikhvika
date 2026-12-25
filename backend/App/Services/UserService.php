@@ -9,7 +9,11 @@ use App\DTOs\VerifyCodeRequestDTO;
 use App\Entities\UserEntity;
 use App\Exceptions\AuthenticationException;
 use App\Exceptions\NotFoundException;
+use App\Exceptions\ServiceUnavailableException;
+use App\Exceptions\TooManyRequestsException;
 use App\Helpers\Translator;
+use App\Infrastructure\Sms\SmsNotSentException;
+use App\Infrastructure\Sms\SmsRateLimitedException;
 use App\Infrastructure\Sms\SmsSenderInterface;
 use App\Repositories\LoginCodeRepositoryInterface;
 use App\Repositories\TokenRepositoryInterface;
@@ -61,10 +65,18 @@ class UserService
 
         $this->loginCodeRepository->replaceForUser($user->id, hash('sha256', $challenge), $this->hashCode($code), $lifetime);
 
-        $this->sms->send($user->phone, $this->t->get('sms.login_code', [
-            'code'    => $code,
-            'minutes' => (int)ceil($lifetime / 60),
-        ]));
+        try {
+            $this->sms->send($user->phone, $this->t->get('sms.login_code', [
+                'code'    => $code,
+                'minutes' => (int)ceil($lifetime / 60),
+            ]));
+        } catch (SmsRateLimitedException $e) {
+            // The provider's own limit for codes to one number; the details are in the log
+            throw new TooManyRequestsException($this->t->get('sms.cooldown', ['seconds' => $e->retryAfter]), $e->retryAfter);
+        } catch (SmsNotSentException) {
+            // No balance, wrong key or brand, provider down: the reason is in the log
+            throw new ServiceUnavailableException($this->t->get('sms.failed'));
+        }
 
         return [
             'challenge'  => $challenge,

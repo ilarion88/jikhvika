@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AdminAlbumController;
+use App\Controllers\AdminDashboardController;
 use App\Controllers\AdminPostController;
 use App\Controllers\AlbumController;
 use App\Controllers\PageController;
@@ -113,6 +114,8 @@ $app->group('/api', function (RouteCollectorProxy $api) use ($generalLimit, $aut
 
         // --- Admin (admins only). Uploads: multipart, one file in "photo"; the rest JSON. ---
         $protected->group('/admin', function (RouteCollectorProxy $admin) {
+
+            $admin->get('/stats', [AdminDashboardController::class, 'stats'])->setName('admin.stats');
 
             $admin->get('/ambebi', [AdminPostController::class, 'list'])->setName('admin.ambebi.index');
             $admin->post('/ambebi', [AdminPostController::class, 'create'])->setName('admin.ambebi.create');

@@ -5,11 +5,12 @@ A personal (not professional) website for Ilia, a software developer who enjoys 
 This folder holds the front-end's **static files**: CSS, page scripts, images. Caddy serves them directly at `/` (e.g. `/style.css`). The **pages' HTML** is in `../backend/views/` (PHP templates rendered by Slim routes). See `../CLAUDE.md` for how it all fits together and for the project structure. Everything runs through Docker at http://localhost:8080; nothing works opened from disk.
 
 ## Files here
-- `style.css`: all styles, with colors as variables at the top
-- `albums.js`: album list and viewer (Previous/Next links, "Photo 3 of 12" counter, left/right arrow keys), loaded from `/api/albums`
+- `style.css`: the public site's styles, with colors as variables at the top
+- `admin.css`: the admin panel's styles (a separate look, loaded only by `backend/views/admin-layout.php`)
+- `albums.js`: album list, and the album page: all photos as a thumbnail grid; a click opens a lightbox (Previous/Next links, "Photo 3 of 12" counter, left/right arrow keys, Esc / × / backdrop to close). Loaded from `/api/albums`
 - `ambebi.js`: Ambebi list and story pages, loaded from `/api/ambebi`
 - `admin.js`: shared admin core (`window.Admin`), login (password, then SMS code), log out
-- `admin-ambebi.js`, `admin-albums.js`: the admin's Ambebi and album pages (see `../CLAUDE.md`, "Admin pages")
+- `admin-dashboard.js`, `admin-ambebi.js`, `admin-albums.js`: the admin's dashboard, Ambebi and album pages (see `../CLAUDE.md`, "Admin pages")
 - `favicon.ico`: the edelweiss at 16, 32 and 48px, for browsers that do not use the SVG. If `images/edelweiss.svg` changes, re-render it
 - `images/`: banner and card photos, `my-photo.jpg` (Ilia's portrait), `edelweiss.svg` (the site icon), `badges/` (88x31 footer badges, original SVGs). Album and Ambebi photos are not here: they are uploaded in the admin and live in `backend/storage/files/uploads/`
 
@@ -23,8 +24,11 @@ Always use absolute paths (`/images/x.jpg`, `/style.css`): pages live at nested 
 - Show and hide things with the `hidden` attribute. `style.css` makes `[hidden]` always win, even over `display: flex`.
 
 ## Admin look
-- Same site frame and style. Login sits in `.admin-box` (framed, soft gradient), with `.form` labels and inset inputs, glossy navy `.button`s (like the tabs), and `.error` (red) / `.notice` (green) message boxes.
-- Logged-in pages: the peach `.admin-bar` on top, `.admin-table` lists (striped rows, `.status-published/draft/scheduled` badges), `.lang-columns` (ქართული and English fieldsets side by side), `.admin-photos` grid (the cover has an orange frame), red `.button-danger` for deleting.
+- A management panel, separate from the public site (the mid-2000s design rules below are for the public site only). `admin.css`, layout `backend/views/admin-layout.php`.
+- Navy top bar (brand with the edelweiss, View site, language switch, user, Log out), dark sidebar (Dashboard, Ambebi, Albums; the active item has an orange edge; a row of tabs below 760px wide), light grey work area with white panels.
+- Pieces: `.adm-head` (page title + main button), `.adm-stats` tiles, `.admin-section` panels (grey header strip), `.admin-form`, `.lang-columns` (ქართული and English side by side), `.admin-table` (hover rows, `.status-published/draft/scheduled` badges), `.admin-photos` (the cover has an orange frame), `.button` / `.button-small` / `.button-danger` / `.link-button`, `.error` (red) / `.notice` (green).
+- Login: the bare layout, a centered white box over a navy band.
+- The admin's colors and type stay in the site's family (navy, orange accent, Verdana / Trebuchet MS / Sylfaen).
 
 ## Languages
 - Georgian is the default and has no URL prefix (`/ambebi`). English is under `/en/` (`/en/ambebi`). The switch sits at the top right of the banner.
@@ -40,7 +44,8 @@ Always use absolute paths (`/images/x.jpg`, `/style.css`): pages live at nested 
 - The footer is one 45px bar on desktop, so the home page stays short. Do not give the badges their own row on desktop.
 
 ## Albums
-- Stored in MySQL and managed in the admin (`/admin/albums`). `/albums` lists covers; `/albums/<id>` is the viewer.
+- Stored in MySQL and managed in the admin (`/admin/albums`). `/albums` lists covers; `/albums/<id>` shows every photo of the album as thumbnails (`.photo-grid`, about 4 per row on desktop, 2 on phones, as many rows as needed). A click opens the photo large in a `.lightbox` over the page (dark backdrop, white framed box, the classic 2000s style).
+- Thumbnails use the 600px `_t.jpg` versions; the lightbox loads the full photo.
 - Only published albums with photos show. With none, the page says "No albums yet." The static sample albums are gone.
 
 ## Ambebi

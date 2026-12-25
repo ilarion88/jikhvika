@@ -6,9 +6,12 @@
 
 use App\Helpers\LanguageContext;
 ?>
-<?php require __DIR__ . '/../partials/admin-bar.php' ?>
-      <p class="back"><a href="<?= $e($url('/admin/albums')) ?>"><?= $e($t('admin.back_albums')) ?></a></p>
-      <h1><?= $e($title) ?></h1>
+      <div class="adm-head">
+        <div>
+          <p class="back"><a href="<?= $e($url('/admin/albums')) ?>"><?= $e($t('admin.back_albums')) ?></a></p>
+          <h1><?= $e($title) ?></h1>
+        </div>
+      </div>
 
       <p class="meta" id="admin-loading"><?= $e($t('js.loading')) ?></p>
       <div id="admin-page" hidden>
